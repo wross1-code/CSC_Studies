@@ -1,0 +1,80 @@
+import java.util.Random;
+import java.util.Scanner;
+
+interface Fighter {
+    String getName();
+    int getHealth();
+    void takeDamage(int amount);
+}
+
+enum Difficulty {
+    EASY(5),
+    HARD(15);
+
+    private final int enemyAttack;
+
+    Difficulty(int enemyAttack) {
+        this.enemyAttack = enemyAttack;
+    }
+
+    public int getEnemyAttack() {
+        return enemyAttack;
+    }
+}
+
+class Character implements Fighter {
+    private final String name;
+    private int health = 50;
+
+    public Character(String name) {
+        this.name = name;
+    }
+
+    public String getName() { return name; }
+    public int getHealth() { return health; }
+
+    public void takeDamage(int amount) {
+        health = Math.max(0, health - amount);
+    }
+}
+
+public class Main {
+
+    static void attack(Fighter target) {
+        attack(target, 10);
+    }
+
+    static void attack(Fighter target, int damage) {
+        target.takeDamage(damage);
+        System.out.println(target.getName() + " takes " + damage
+                + " damage. HP left: " + target.getHealth());
+    }
+
+    public static void main(String[] args) {
+        Scanner scanner = new Scanner(System.in);
+        Random random = new Random();
+
+        System.out.print("Choose difficulty (EASY or HARD): ");
+        Difficulty difficulty = Difficulty.valueOf(scanner.nextLine().trim().toUpperCase());
+
+        Fighter player = new Character("You");
+        Fighter enemy = new Character("Enemy");
+
+        while (player.getHealth() > 0 && enemy.getHealth() > 0) {
+            System.out.print("\nType 1 for normal attack, 2 for strong attack: ");
+            String choice = scanner.nextLine().trim();
+
+            if (choice.equals("2")) {
+                attack(enemy, 10 + random.nextInt(11)); 
+            } else {
+                attack(enemy);                          
+            }
+
+            if (enemy.getHealth() > 0) {
+                attack(player, difficulty.getEnemyAttack());
+            }
+        }
+
+        System.out.println(player.getHealth() > 0 ? "\nYou win!" : "\nYou lose!");
+    }
+}
